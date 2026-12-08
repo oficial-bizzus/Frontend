@@ -17,14 +17,29 @@ export default function CategoriesPage() {
   const categories = getCategories();
   const products = getAllProducts();
 
-  const imageFor = cat =>
-    CATEGORY_IMAGES[cat] ||
-    products.find(product => product.cat === cat)?.img ||
-    DEFAULT_IMAGE;
+  const imageFor = cat => {
+    const categoryImage = CATEGORY_IMAGES[cat];
+
+    if (categoryImage) {
+      return categoryImage;
+    }
+
+    const product = products.find(
+      item => item.cat === cat
+    );
+
+    return product?.img || DEFAULT_IMAGE;
+  };
 
   const handleImageError = event => {
     event.currentTarget.onerror = null;
     event.currentTarget.src = DEFAULT_IMAGE;
+  };
+
+  const handleCategoryClick = cat => {
+    navigate(
+      `/categorias/${encodeURIComponent(cat)}`
+    );
   };
 
   return (
@@ -34,7 +49,9 @@ export default function CategoriesPage() {
     >
       <div className="ctr">
         <div className="shead rv">
-          <span className="stag">Explora</span>
+          <span className="stag">
+            Explora
+          </span>
 
           <h2 className="stitle">
             Nuestras Categorías
@@ -58,11 +75,7 @@ export default function CategoriesPage() {
                 textAlign: 'left',
                 width: '100%'
               }}
-              onClick={() =>
-                navigate(
-                  `/categorias/${encodeURIComponent(cat)}`
-                )
-              }
+              onClick={() => handleCategoryClick(cat)}
               aria-label={`Explorar categoría ${cat}`}
             >
               <img
