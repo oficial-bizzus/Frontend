@@ -1,3 +1,4 @@
+
 export default function LoginRequiredModal({
   open,
   onClose,
@@ -7,22 +8,45 @@ export default function LoginRequiredModal({
   if (!open) return null;
 
   return (
-    <div
-      className="mmask open"
-      onClick={(e) => {
-        if (e.target.classList.contains("mmask")) onClose();
-      }}
-    >
-      <div className="mbox" style={{ maxWidth: "420px", textAlign: "center" }}>
+    <div className="mmask open">
 
-        <button className="mx" onClick={onClose}>
+      {/* Fondo del modal */}
+      <button
+        type="button"
+        className="mmask-close"
+        aria-label="Cerrar ventana"
+        tabIndex={-1}
+        onClick={onClose}
+      />
+
+      {/* Contenido del modal */}
+      <div
+        className="mbox"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="login-required-title"
+        style={{
+          maxWidth: "420px",
+          textAlign: "center"
+        }}
+      >
+
+        {/* Botón cerrar */}
+        <button
+          type="button"
+          className="mx"
+          onClick={onClose}
+          aria-label="Cerrar ventana"
+        >
           <i className="fas fa-times"></i>
         </button>
 
         <div style={{ padding: "15px 10px" }}>
 
+          {/* Icono del carrito */}
           <i
             className="fas fa-shopping-cart"
+            aria-hidden="true"
             style={{
               fontSize: "55px",
               color: "#c9a24a",
@@ -30,7 +54,10 @@ export default function LoginRequiredModal({
             }}
           ></i>
 
-          <h2 className="mtitle">
+          <h2
+            className="mtitle"
+            id="login-required-title"
+          >
             ¡Hola!
           </h2>
 
@@ -44,7 +71,9 @@ export default function LoginRequiredModal({
             Para agregar productos al carrito debes iniciar sesión.
           </p>
 
+          {/* Botón iniciar sesión */}
           <button
+            type="button"
             className="btn btn-dk"
             style={{
               width: "100%",
@@ -56,7 +85,9 @@ export default function LoginRequiredModal({
             Iniciar sesión
           </button>
 
+          {/* Botón crear cuenta */}
           <button
+            type="button"
             className="btn btn-ol"
             style={{
               width: "100%",
