@@ -17,24 +17,34 @@ const TAG_LABEL = {
   hot: 'Popular'
 };
 
-const labelOf = category =>
-  category.charAt(0).toUpperCase() + category.slice(1);
+const labelOf = category => {
+  if (typeof category !== 'string' || !category) {
+    return '';
+  }
+
+  return category.charAt(0).toUpperCase() + category.slice(1);
+};
 
 function ProductCard({ p, onAdd }) {
   const navigate = useNavigate();
   const [selSize, setSelSize] = useState(null);
 
+  const rating = Number.isFinite(Number(p.s))
+    ? Math.min(5, Math.max(0, Math.floor(Number(p.s))))
+    : 0;
+
+  const availableSizes = sizesFor(p.cat);
+
   const handleProductClick = () => {
     navigate(`/producto/${p.id}`);
   };
 
-  const handleAddClick = event => {
-    event.stopPropagation();
+  const handleAddClick = () => {
     onAdd(p);
   };
 
   return (
-    <div className="pcard">
+    <article className="pcard">
       <div className="pimg">
         <button
           type="button"
@@ -62,6 +72,7 @@ function ProductCard({ p, onAdd }) {
             type="button"
             className="pab madd"
             onClick={handleAddClick}
+            aria-label={`Añadir ${p.name} al carrito`}
           >
             Añadir al carrito
           </button>
@@ -70,10 +81,11 @@ function ProductCard({ p, onAdd }) {
 
       <div
         className="pstars"
-        aria-label={`Calificación: ${p.s} de 5`}
+        role="img"
+        aria-label={`Calificación: ${rating} de 5 estrellas`}
       >
-        {'★'.repeat(p.s)}
-        {'☆'.repeat(5 - p.s)}
+        {'★'.repeat(rating)}
+        {'☆'.repeat(5 - rating)}
       </div>
 
       <div className="pname">
@@ -90,7 +102,7 @@ function ProductCard({ p, onAdd }) {
         </span>
 
         <div className="size-btns">
-          {sizesFor(p.cat).map(size => (
+          {availableSizes.map(size => (
             <button
               type="button"
               key={size}
@@ -108,7 +120,7 @@ function ProductCard({ p, onAdd }) {
       <span className="pprice">
         {p.price}
       </span>
-    </div>
+    </article>
   );
 }
 
@@ -121,17 +133,19 @@ export default function CategoryPage({ onAdd }) {
     []
   );
 
-  // Incluye las categorías creadas desde el panel de inventario.
   const categories = useMemo(
     () => getCategories(),
     []
   );
 
-  const products = allProds.filter(
-    product => product.cat === cat
+  const products = useMemo(
+    () => allProds.filter(product => product.cat === cat),
+    [allProds, cat]
   );
 
-  if (!categories.includes(cat)) {
+  const categoryExists = categories.includes(cat);
+
+  if (!categoryExists) {
     return (
       <section
         style={{
