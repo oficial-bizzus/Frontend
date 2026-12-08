@@ -37,8 +37,7 @@ const getRating = value => {
 function RelatedProductCard({ product, onAdd, navigate }) {
   const rating = getRating(product.s);
 
-  const handleAdd = event => {
-    event.stopPropagation();
+  const handleAdd = () => {
     onAdd(product);
   };
 
@@ -131,13 +130,22 @@ export default function ProductDetailPage({ onAdd }) {
     return () => clearTimeout(timeoutId);
   }, [added]);
 
+  useEffect(() => {
+    setSelSize(null);
+    setAdded(false);
+  }, [id]);
+
   const related = useMemo(() => {
     if (!p) {
       return [];
     }
 
     return allProds
-      .filter(product => product.cat === p.cat && product.id !== p.id)
+      .filter(
+        product =>
+          product.cat === p.cat &&
+          product.id !== p.id
+      )
       .slice(0, 4);
   }, [allProds, p]);
 
@@ -251,7 +259,8 @@ export default function ProductDetailPage({ onAdd }) {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 350px), 1fr))',
+            gridTemplateColumns:
+              'repeat(auto-fit, minmax(min(100%, 350px), 1fr))',
             gap: '4rem',
             alignItems: 'start'
           }}
