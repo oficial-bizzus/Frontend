@@ -1,41 +1,113 @@
+
 import { useParams, useNavigate } from 'react-router-dom';
 import { useState, useMemo } from 'react';
 import { sizesFor } from '../data/products';
 import { getAllProducts } from '../utils/inventory';
 import { getCategories } from '../utils/categories';
 
-const TAG_CLASS = { new: 'tnew', sale: 'tsale', hot: 'thot' };
-const TAG_LABEL = { new: 'Nuevo', sale: 'Oferta', hot: 'Popular' };
+const TAG_CLASS = {
+  new: 'tnew',
+  sale: 'tsale',
+  hot: 'thot'
+};
 
-const labelOf = c => c.charAt(0).toUpperCase() + c.slice(1);
+const TAG_LABEL = {
+  new: 'Nuevo',
+  sale: 'Oferta',
+  hot: 'Popular'
+};
+
+const labelOf = category =>
+  category.charAt(0).toUpperCase() + category.slice(1);
 
 function ProductCard({ p, onAdd }) {
   const navigate = useNavigate();
   const [selSize, setSelSize] = useState(null);
 
+  const handleProductClick = () => {
+    navigate(`/producto/${p.id}`);
+  };
+
+  const handleAddClick = event => {
+    event.stopPropagation();
+    onAdd(p);
+  };
+
   return (
     <div className="pcard">
-      <div className="pimg" onClick={() => navigate(`/producto/${p.id}`)} style={{ cursor: 'pointer' }}>
-        <img src={p.img} alt={p.name} loading="lazy" />
+      <div className="pimg">
+        <button
+          type="button"
+          className="product-image-button"
+          onClick={handleProductClick}
+          aria-label={`Ver detalles de ${p.name}`}
+        >
+          <img
+            src={p.img}
+            alt={p.name}
+            loading="lazy"
+          />
+        </button>
+
         <div className="ptags">
-          {p.tag && <span className={`ptag ${TAG_CLASS[p.tag]}`}>{TAG_LABEL[p.tag]}</span>}
+          {p.tag && TAG_CLASS[p.tag] && (
+            <span className={`ptag ${TAG_CLASS[p.tag]}`}>
+              {TAG_LABEL[p.tag]}
+            </span>
+          )}
         </div>
+
         <div className="pacts">
-          <button className="pab madd" onClick={e => { e.stopPropagation(); onAdd(p); }}>Añadir al carrito</button>
+          <button
+            type="button"
+            className="pab madd"
+            onClick={handleAddClick}
+          >
+            Añadir al carrito
+          </button>
         </div>
       </div>
-      <div className="pstars">{'★'.repeat(p.s)}{'☆'.repeat(5 - p.s)}</div>
-      <div className="pname">{p.name}</div>
-      <div className="pcat">{p.cat}</div>
+
+      <div
+        className="pstars"
+        aria-label={`Calificación: ${p.s} de 5`}
+      >
+        {'★'.repeat(p.s)}
+        {'☆'.repeat(5 - p.s)}
+      </div>
+
+      <div className="pname">
+        {p.name}
+      </div>
+
+      <div className="pcat">
+        {p.cat}
+      </div>
+
       <div className="size-wrap">
-        <span className="size-label">Talla:</span>
+        <span className="size-label">
+          Talla:
+        </span>
+
         <div className="size-btns">
-          {sizesFor(p.cat).map(t => (
-            <button key={t} className={`sz-btn${selSize === t ? ' sel' : ''}`} onClick={() => setSelSize(t)}>{t}</button>
+          {sizesFor(p.cat).map(size => (
+            <button
+              type="button"
+              key={size}
+              className={`sz-btn${selSize === size ? ' sel' : ''}`}
+              onClick={() => setSelSize(size)}
+              aria-pressed={selSize === size}
+              aria-label={`Seleccionar talla ${size}`}
+            >
+              {size}
+            </button>
           ))}
         </div>
       </div>
-      <span className="pprice">{p.price}</span>
+
+      <span className="pprice">
+        {p.price}
+      </span>
     </div>
   );
 }
@@ -43,17 +115,48 @@ function ProductCard({ p, onAdd }) {
 export default function CategoryPage({ onAdd }) {
   const { cat } = useParams();
   const navigate = useNavigate();
-  const allProds = useMemo(() => getAllProducts(), []);
-  const products = allProds.filter(p => p.cat === cat);
-  // Incluye las categorías creadas desde el panel de inventario
-  const categories = useMemo(() => getCategories(), []);
+
+  const allProds = useMemo(
+    () => getAllProducts(),
+    []
+  );
+
+  // Incluye las categorías creadas desde el panel de inventario.
+  const categories = useMemo(
+    () => getCategories(),
+    []
+  );
+
+  const products = allProds.filter(
+    product => product.cat === cat
+  );
 
   if (!categories.includes(cat)) {
     return (
-      <section style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <section
+        style={{
+          minHeight: '60vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center'
+        }}
+      >
         <div style={{ textAlign: 'center' }}>
-          <h2 style={{ fontFamily: 'var(--font-s)', fontSize: '2rem' }}>Categoría no encontrada</h2>
-          <button className="btn btn-dk" style={{ marginTop: '1.5rem' }} onClick={() => navigate('/categorias')}>
+          <h2
+            style={{
+              fontFamily: 'var(--font-s)',
+              fontSize: '2rem'
+            }}
+          >
+            Categoría no encontrada
+          </h2>
+
+          <button
+            type="button"
+            className="btn btn-dk"
+            style={{ marginTop: '1.5rem' }}
+            onClick={() => navigate('/categorias')}
+          >
             Ver categorías
           </button>
         </div>
@@ -62,23 +165,60 @@ export default function CategoryPage({ onAdd }) {
   }
 
   return (
-    <section id="productos" style={{ minHeight: '80vh' }}>
+    <section
+      id="productos"
+      style={{ minHeight: '80vh' }}
+    >
       <div className="ctr">
         <div className="shead rv">
-          <span className="stag">Categoría</span>
-          <h2 className="stitle">{labelOf(cat)}</h2>
+          <span className="stag">
+            Categoría
+          </span>
+
+          <h2 className="stitle">
+            {labelOf(cat)}
+          </h2>
+
           <div className="srule"></div>
         </div>
-        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <button className="btn btn-ol" onClick={() => navigate('/categorias')}>
-            <i className="fas fa-arrow-left"></i> &nbsp;Todas las categorías
+
+        <div
+          style={{
+            textAlign: 'center',
+            marginBottom: '2rem'
+          }}
+        >
+          <button
+            type="button"
+            className="btn btn-ol"
+            onClick={() => navigate('/categorias')}
+          >
+            <i
+              className="fas fa-arrow-left"
+              aria-hidden="true"
+            ></i>
+            &nbsp;Todas las categorías
           </button>
         </div>
+
         {products.length === 0 ? (
-          <p style={{ textAlign: 'center', color: 'var(--mist)' }}>No hay productos en esta categoría.</p>
+          <p
+            style={{
+              textAlign: 'center',
+              color: 'var(--mist)'
+            }}
+          >
+            No hay productos en esta categoría.
+          </p>
         ) : (
           <div className="pgrid">
-            {products.map(p => <ProductCard key={p.id} p={p} onAdd={onAdd} />)}
+            {products.map(product => (
+              <ProductCard
+                key={product.id}
+                p={product}
+                onAdd={onAdd}
+              />
+            ))}
           </div>
         )}
       </div>
