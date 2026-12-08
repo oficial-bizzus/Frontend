@@ -7,13 +7,28 @@ export default function PayModal({ open, onClose, cart, user, onOrderCreated }) 
   const [openPay, setOpenPay] = useState(null);
   const [invoice, setInvoice] = useState(null);
 
-  // Reiniciar la factura y el método de pago al abrir el modal.
   useEffect(() => {
     if (open) {
       setInvoice(null);
       setOpenPay(null);
     }
   }, [open]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const handleKeyDown = event => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open, onClose]);
 
   const subtotal = useMemo(
     () =>
@@ -88,15 +103,14 @@ export default function PayModal({ open, onClose, cart, user, onOrderCreated }) 
   ];
 
   return (
-    <div
-      className="mmask open"
-      onClick={e => {
-        if (e.target.classList.contains('mmask')) {
-          onClose();
-        }
-      }}
-    >
-      <div className="mbox" style={{ maxWidth: 500 }}>
+    <div className="mmask open">
+      <div
+        className="mbox"
+        style={{ maxWidth: 500 }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pay-modal-title"
+      >
         <button
           type="button"
           className="mx"
@@ -108,7 +122,9 @@ export default function PayModal({ open, onClose, cart, user, onOrderCreated }) 
 
         {!invoice ? (
           <>
-            <h2 className="mtitle">Factura de compra</h2>
+            <h2 className="mtitle" id="pay-modal-title">
+              Factura de compra
+            </h2>
 
             <div
               style={{
@@ -128,6 +144,7 @@ export default function PayModal({ open, onClose, cart, user, onOrderCreated }) 
                 }}
               >
                 <strong>Factura {invoiceNumber}</strong>
+
                 <span style={{ fontSize: 12, color: '#777' }}>
                   {new Date().toLocaleDateString('es-CO')}
                 </span>
@@ -244,7 +261,7 @@ export default function PayModal({ open, onClose, cart, user, onOrderCreated }) 
           </>
         ) : (
           <>
-            <h2 className="mtitle">
+            <h2 className="mtitle" id="pay-modal-title">
               Selecciona el método de pago
             </h2>
 
@@ -347,10 +364,12 @@ export default function PayModal({ open, onClose, cart, user, onOrderCreated }) 
               >
                 <p>Transferencia bancaria:</p>
                 <strong>🏦 Bancolombia</strong>
+
                 <p style={{ marginTop: 4 }}>
                   Cuenta de ahorros:{' '}
                   <strong>123-456789-00</strong>
                 </p>
+
                 <p>
                   A nombre de: <strong>Oficial Bizzus</strong>
                 </p>
