@@ -192,6 +192,7 @@ export default function Contact({ toast }) {
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label={s.icon.replace('fa-', '')}
                 >
                   <i className={`fab ${s.icon}`}></i>
                 </a>
@@ -216,9 +217,10 @@ export default function Contact({ toast }) {
             <div className="frow">
 
               <div className={`fg${err('fn')}`}>
-                <label>Nombre *</label>
+                <label htmlFor="contact-name">Nombre *</label>
 
                 <input
+                  id="contact-name"
                   type="text"
                   placeholder="Tu nombre"
                   value={form.fn}
@@ -232,9 +234,10 @@ export default function Contact({ toast }) {
               </div>
 
               <div className={`fg${err('fa')}`}>
-                <label>Apellido *</label>
+                <label htmlFor="contact-lastname">Apellido *</label>
 
                 <input
+                  id="contact-lastname"
                   type="text"
                   placeholder="Tu apellido"
                   value={form.fa}
@@ -250,9 +253,10 @@ export default function Contact({ toast }) {
             </div>
 
             <div className={`fg${err('fe')}`}>
-              <label>Correo *</label>
+              <label htmlFor="contact-email">Correo *</label>
 
               <input
+                id="contact-email"
                 type="email"
                 placeholder="tu@correo.com"
                 value={form.fe}
@@ -264,9 +268,10 @@ export default function Contact({ toast }) {
             </div>
 
             <div className={`fg${err('ft')}`}>
-              <label>Teléfono</label>
+              <label htmlFor="contact-phone">Teléfono</label>
 
               <input
+                id="contact-phone"
                 type="tel"
                 placeholder="+57 310 000 0000"
                 value={form.ft}
@@ -280,9 +285,10 @@ export default function Contact({ toast }) {
             </div>
 
             <div className="fg">
-              <label>Motivo</label>
+              <label htmlFor="contact-reason">Motivo</label>
 
               <select
+                id="contact-reason"
                 value={form.motivo}
                 onChange={e => set('motivo', e.target.value)}
               >
@@ -295,9 +301,10 @@ export default function Contact({ toast }) {
             </div>
 
             <div className={`fg${err('fmsg')}`}>
-              <label>Mensaje *</label>
+              <label htmlFor="contact-message">Mensaje *</label>
 
               <textarea
+                id="contact-message"
                 placeholder="Escríbenos tu consulta..."
                 value={form.fmsg}
                 onChange={e => set('fmsg', e.target.value)}
