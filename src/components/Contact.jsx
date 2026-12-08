@@ -1,8 +1,31 @@
 
 import { useState } from 'react';
 
-// Validación de correo electrónico
-const vEmail = (email) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
+// Validación de correo sin expresiones regulares
+const vEmail = (email) => {
+  if (!email || email.length > 100) return false;
+
+  const atIndex = email.indexOf('@');
+
+  if (atIndex <= 0 || atIndex !== email.lastIndexOf('@')) {
+    return false;
+  }
+
+  const local = email.substring(0, atIndex);
+  const domain = email.substring(atIndex + 1);
+  const dotIndex = domain.lastIndexOf('.');
+
+  return (
+    local.length > 0 &&
+    domain.length > 2 &&
+    dotIndex > 0 &&
+    dotIndex < domain.length - 1 &&
+    !email.includes(' ') &&
+    !email.includes('\n') &&
+    !email.includes('\t') &&
+    !email.includes('\r')
+  );
+};
 
 export default function Contact({ toast }) {
   const [form, setForm] = useState({
@@ -56,10 +79,7 @@ export default function Contact({ toast }) {
     }
 
     // Validar correo
-    if (
-      email.length > 100 ||
-      !vEmail(email)
-    ) {
+    if (!vEmail(email)) {
       errs.fe = true;
     }
 
