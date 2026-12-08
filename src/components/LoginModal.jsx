@@ -4,7 +4,7 @@ import { useState } from "react";
 const vEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
 export default function LoginModal({ open, onClose, onLogin }) {
-  const [tab, setTab] = useState('login');
+  const [tab, setTab] = useState('login');  
   const [loginForm, setLoginForm] = useState({ em: '', pw: '' });
   const [regForm, setRegForm] = useState({ n: '', a: '', em: '', pw: '' });
   const [loginErrs, setLoginErrs] = useState({});
