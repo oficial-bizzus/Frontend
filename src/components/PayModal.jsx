@@ -1,9 +1,73 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
-const money = n => `$${Number(n || 0).toLocaleString('es-CO')}`;
+const money = n =>
+  `$${Number(n || 0).toLocaleString('es-CO')}`;
 
-export default function PayModal({ open, onClose, cart, user, onOrderCreated }) {
+const getPrice = price => {
+  const value = Number(price);
+
+  if (Number.isFinite(value)) {
+    return value;
+  }
+
+  const parsed = Number.parseInt(
+    String(price).replace(/\D/g, ''),
+    10
+  );
+
+  return Number.isFinite(parsed) ? parsed : 0;
+};
+
+const PAYMENT_METHODS = [
+  {
+    id: 'nequi',
+    label: 'Nequi',
+    bg: '#6B0FA8',
+    phone: '3134644411'
+  },
+  {
+    id: 'daviplata',
+    label: 'Daviplata',
+    bg: '#ED1C24',
+    phone: '3103200417'
+  },
+  {
+    id: 'pse',
+    label: 'PSE',
+    bg: '#003087'
+  }
+];
+
+const saveOrder = data => {
+  try {
+    const storedOrders = localStorage.getItem('bizzusOrders');
+    const parsedOrders = storedOrders
+      ? JSON.parse(storedOrders)
+      : [];
+
+    const orders = Array.isArray(parsedOrders)
+      ? parsedOrders
+      : [];
+
+    localStorage.setItem(
+      'bizzusOrders',
+      JSON.stringify([data, ...orders])
+    );
+
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+export default function PayModal({
+  open,
+  onClose,
+  cart = [],
+  user,
+  onOrderCreated
+}) {
   const [openPay, setOpenPay] = useState(null);
   const [invoice, setInvoice] = useState(null);
 
@@ -26,17 +90,18 @@ export default function PayModal({ open, onClose, cart, user, onOrderCreated }) 
     document.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener(
+        'keydown',
+        handleKeyDown
+      );
     };
   }, [open, onClose]);
 
   const subtotal = useMemo(
     () =>
       cart.reduce(
-        (s, it) =>
-          s +
-          Number.parseInt(String(it.price).replace(/\D/g, ''), 10) *
-            it.qty,
+        (sum, item) =>
+          sum + getPrice(item.price) * Number(item.qty || 0),
         0
       ),
     [cart]
@@ -46,20 +111,23 @@ export default function PayModal({ open, onClose, cart, user, onOrderCreated }) 
   const total = subtotal + shipping;
 
   const invoiceNumber = useMemo(
-    () => `BIZ-${Date.now().toString().slice(-8)}`,
+    () =>
+      `BIZ-${Date.now().toString().slice(-8)}`,
     [open]
   );
 
   const createInvoice = () => {
+    if (!cart.length) return;
+
     const data = {
       number: invoiceNumber,
       date: new Date().toISOString(),
       customer: user?.name || 'Cliente registrado',
       email: user?.email || '',
-      items: cart.map(it => ({
-        name: it.name,
-        qty: it.qty,
-        price: it.price
+      items: cart.map(item => ({
+        name: item.name,
+        qty: item.qty,
+        price: item.price
       })),
       subtotal,
       shipping,
@@ -68,39 +136,51 @@ export default function PayModal({ open, onClose, cart, user, onOrderCreated }) 
     };
 
     setInvoice(data);
-
-    const orders = JSON.parse(
-      localStorage.getItem('bizzusOrders') || '[]'
-    );
-
-    localStorage.setItem(
-      'bizzusOrders',
-      JSON.stringify([data, ...orders])
-    );
-
+    saveOrder(data);
     onOrderCreated?.(data);
   };
 
   const toggle = id => {
-    setOpenPay(current => (current === id ? null : id));
+    setOpenPay(current =>
+      current === id ? null : id
+    );
   };
 
   if (!open) return null;
 
-  const paymentMethods = [
-    {
-      id: 'nequi',
-      label: 'Nequi',
-      bg: '#6B0FA8',
-      phone: '3134644411'
-    },
-    {
-      id: 'daviplata',
-      label: 'Daviplata',
-      bg: '#ED1C24',
-      phone: '3103200417'
+  const renderPaymentBody = method => {
+    if (method.id === 'pse') {
+      return (
+        <>
+          <p>Transferencia bancaria:</p>
+          <strong>🏦 Bancolombia</strong>
+
+          <p style={{ marginTop: 4 }}>
+            Cuenta de ahorros:{' '}
+            <strong>123-456789-00</strong>
+          </p>
+
+          <p>
+            A nombre de: <strong>Oficial Bizzus</strong>
+          </p>
+        </>
+      );
     }
-  ];
+
+    return (
+      <>
+        <p>Envía el pago al número:</p>
+
+        <strong>
+          <i
+            className="fas fa-phone"
+            aria-hidden="true"
+          ></i>{' '}
+          {method.phone}
+        </strong>
+      </>
+    );
+  };
 
   return (
     <div className="mmask open">
@@ -117,12 +197,18 @@ export default function PayModal({ open, onClose, cart, user, onOrderCreated }) 
           onClick={onClose}
           aria-label="Cerrar ventana"
         >
-          <i className="fas fa-times" aria-hidden="true"></i>
+          <i
+            className="fas fa-times"
+            aria-hidden="true"
+          ></i>
         </button>
 
         {!invoice ? (
           <>
-            <h2 className="mtitle" id="pay-modal-title">
+            <h2
+              className="mtitle"
+              id="pay-modal-title"
+            >
               Factura de compra
             </h2>
 
@@ -143,9 +229,16 @@ export default function PayModal({ open, onClose, cart, user, onOrderCreated }) 
                   marginBottom: 8
                 }}
               >
-                <strong>Factura {invoiceNumber}</strong>
+                <strong>
+                  Factura {invoiceNumber}
+                </strong>
 
-                <span style={{ fontSize: 12, color: '#777' }}>
+                <span
+                  style={{
+                    fontSize: 12,
+                    color: '#777'
+                  }}
+                >
                   {new Date().toLocaleDateString('es-CO')}
                 </span>
               </div>
@@ -165,9 +258,9 @@ export default function PayModal({ open, onClose, cart, user, onOrderCreated }) 
                 {user?.email}
               </div>
 
-              {cart.map(it => (
+              {cart.map(item => (
                 <div
-                  key={it.id}
+                  key={item.id}
                   style={{
                     display: 'flex',
                     justifyContent: 'space-between',
@@ -178,15 +271,13 @@ export default function PayModal({ open, onClose, cart, user, onOrderCreated }) 
                   }}
                 >
                   <span>
-                    {it.name} × {it.qty}
+                    {item.name} × {item.qty}
                   </span>
 
                   <strong>
                     {money(
-                      Number.parseInt(
-                        String(it.price).replace(/\D/g, ''),
-                        10
-                      ) * it.qty
+                      getPrice(item.price) *
+                      Number(item.qty || 0)
                     )}
                   </strong>
                 </div>
@@ -238,11 +329,19 @@ export default function PayModal({ open, onClose, cart, user, onOrderCreated }) 
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '.6rem' }}>
+            <div
+              style={{
+                display: 'flex',
+                gap: '.6rem'
+              }}
+            >
               <button
                 type="button"
                 className="btn btn-ol"
-                style={{ flex: 1, justifyContent: 'center' }}
+                style={{
+                  flex: 1,
+                  justifyContent: 'center'
+                }}
                 onClick={onClose}
               >
                 Cancelar
@@ -251,17 +350,27 @@ export default function PayModal({ open, onClose, cart, user, onOrderCreated }) 
               <button
                 type="button"
                 className="btn btn-dk"
-                style={{ flex: 1, justifyContent: 'center' }}
+                style={{
+                  flex: 1,
+                  justifyContent: 'center'
+                }}
                 onClick={createInvoice}
+                disabled={!cart.length}
               >
                 Iniciar compra{' '}
-                <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                <i
+                  className="fas fa-arrow-right"
+                  aria-hidden="true"
+                ></i>
               </button>
             </div>
           </>
         ) : (
           <>
-            <h2 className="mtitle" id="pay-modal-title">
+            <h2
+              className="mtitle"
+              id="pay-modal-title"
+            >
               Selecciona el método de pago
             </h2>
 
@@ -278,8 +387,11 @@ export default function PayModal({ open, onClose, cart, user, onOrderCreated }) 
               <strong>{money(invoice.total)}</strong>
             </div>
 
-            {paymentMethods.map(method => (
-              <div key={method.id} className="pay-opt">
+            {PAYMENT_METHODS.map(method => (
+              <div
+                key={method.id}
+                className="pay-opt"
+              >
                 <button
                   type="button"
                   className="pay-opt-head"
@@ -310,12 +422,7 @@ export default function PayModal({ open, onClose, cart, user, onOrderCreated }) 
                     openPay === method.id ? ' open' : ''
                   }`}
                 >
-                  <p>Envía el pago al número:</p>
-
-                  <strong>
-                    <i className="fas fa-phone" aria-hidden="true"></i>{' '}
-                    {method.phone}
-                  </strong>
+                  {renderPaymentBody(method)}
 
                   <p
                     style={{
@@ -331,62 +438,6 @@ export default function PayModal({ open, onClose, cart, user, onOrderCreated }) 
               </div>
             ))}
 
-            <div className="pay-opt">
-              <button
-                type="button"
-                className="pay-opt-head"
-                onClick={() => toggle('pse')}
-                aria-expanded={openPay === 'pse'}
-              >
-                <span
-                  style={{
-                    background: '#003087',
-                    color: '#fff',
-                    padding: '4px 12px',
-                    borderRadius: 5,
-                    fontSize: 13,
-                    fontWeight: 600
-                  }}
-                >
-                  PSE
-                </span>
-
-                <i
-                  className="fas fa-chevron-down"
-                  aria-hidden="true"
-                ></i>
-              </button>
-
-              <div
-                className={`pay-opt-body${
-                  openPay === 'pse' ? ' open' : ''
-                }`}
-              >
-                <p>Transferencia bancaria:</p>
-                <strong>🏦 Bancolombia</strong>
-
-                <p style={{ marginTop: 4 }}>
-                  Cuenta de ahorros:{' '}
-                  <strong>123-456789-00</strong>
-                </p>
-
-                <p>
-                  A nombre de: <strong>Oficial Bizzus</strong>
-                </p>
-
-                <p
-                  style={{
-                    marginTop: 6,
-                    fontSize: 12,
-                    color: '#888'
-                  }}
-                >
-                  Envía el comprobante a nuestro WhatsApp para
-                  confirmar tu pedido.
-                </p>
-              </div>
-            </div>
-
             <button
               type="button"
               className="btn btn-ol"
@@ -398,7 +449,10 @@ export default function PayModal({ open, onClose, cart, user, onOrderCreated }) 
               onClick={() => window.print()}
             >
               Imprimir / guardar factura{' '}
-              <i className="fas fa-print" aria-hidden="true"></i>
+              <i
+                className="fas fa-print"
+                aria-hidden="true"
+              ></i>
             </button>
 
             <a
@@ -417,7 +471,10 @@ export default function PayModal({ open, onClose, cart, user, onOrderCreated }) 
               rel="noopener noreferrer"
             >
               Enviar comprobante por WhatsApp &nbsp;
-              <i className="fab fa-whatsapp" aria-hidden="true"></i>
+              <i
+                className="fab fa-whatsapp"
+                aria-hidden="true"
+              ></i>
             </a>
           </>
         )}
