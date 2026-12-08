@@ -1,3 +1,4 @@
+
 import { getCategories } from '../utils/categories';
 import { getAllProducts } from '../utils/inventory';
 
@@ -7,7 +8,8 @@ export default function Categories({ onFilter }) {
   const products = getAllProducts();
   const categories = getCategories();
 
-  const imageFor = cat => products.find(p => p.cat === cat)?.img || DEFAULT_IMAGE;
+  const imageFor = cat =>
+    products.find(p => p.cat === cat)?.img || DEFAULT_IMAGE;
 
   return (
     <section id="categorias">
@@ -17,14 +19,35 @@ export default function Categories({ onFilter }) {
           <h2 className="stitle">Nuestras Categorías</h2>
           <div className="srule"></div>
         </div>
+
         <div className="cats">
           {categories.map((cat, i) => (
-            <div key={cat} className="cc rv" style={{ transitionDelay: `${i * 0.07}s` }} onClick={() => onFilter(cat)}>
-              <img src={imageFor(cat)} alt={cat} loading="lazy" />
+            <button
+              type="button"
+              key={cat}
+              className="cc rv"
+              style={{ transitionDelay: `${i * 0.07}s` }}
+              onClick={() => onFilter(cat)}
+              aria-label={`Explorar categoría ${cat}`}
+            >
+              <img
+                src={imageFor(cat)}
+                alt=""
+                loading="lazy"
+              />
+
               <div className="cc-gr"></div>
-              <div className="cc-info"><div className="cc-name">{cat[0].toUpperCase() + cat.slice(1)}</div></div>
-              <div className="cc-pill"><i className="fas fa-arrow-right"></i></div>
-            </div>
+
+              <div className="cc-info">
+                <div className="cc-name">
+                  {cat[0].toUpperCase() + cat.slice(1)}
+                </div>
+              </div>
+
+              <div className="cc-pill">
+                <i className="fas fa-arrow-right"></i>
+              </div>
+            </button>
           ))}
         </div>
       </div>
