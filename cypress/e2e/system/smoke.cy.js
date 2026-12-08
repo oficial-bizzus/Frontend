@@ -1,3 +1,4 @@
+
 describe('Configuración de Cypress', () => {
   it('Cypress está funcionando correctamente', () => {
     expect(true).to.equal(true);
@@ -5,6 +6,9 @@ describe('Configuración de Cypress', () => {
 
   it('El frontend está corriendo y responde', () => {
     cy.visit('/');
-    cy.contains('OFICIAL BIZZUS');
+
+    cy.contains('OFICIAL BIZZUS').should('be.visible');
+
+    cy.get('#root').should('exist');
   });
 });
