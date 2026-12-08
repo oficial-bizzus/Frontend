@@ -3,8 +3,7 @@ import { useMemo } from 'react';
 import { getAllProducts } from '../utils/inventory';
 import { getCategories } from '../utils/categories';
 
-const money = n =>
-  `$${Number(n || 0).toLocaleString('es-CO')}`;
+const money = n => `$${Number(n || 0).toLocaleString('es-CO')}`;
 
 export default function ReportsPage({ user }) {
   const products = useMemo(
@@ -18,11 +17,11 @@ export default function ReportsPage({ user }) {
 
   const orders = useMemo(() => {
     try {
-      const savedOrders = JSON.parse(
+      const data = JSON.parse(
         localStorage.getItem('bizzusOrders') || '[]'
       );
 
-      return Array.isArray(savedOrders) ? savedOrders : [];
+      return Array.isArray(data) ? data : [];
     } catch {
       return [];
     }
@@ -40,10 +39,7 @@ export default function ReportsPage({ user }) {
         <div style={{ textAlign: 'center' }}>
           <i
             className="fas fa-lock"
-            style={{
-              fontSize: '3rem',
-              color: 'var(--border)'
-            }}
+            style={{ fontSize: '3rem', color: 'var(--border)' }}
           ></i>
 
           <h2
@@ -56,50 +52,42 @@ export default function ReportsPage({ user }) {
             Acceso restringido
           </h2>
 
-          <p>
-            Solo el administrador puede consultar los reportes.
-          </p>
+          <p>Solo el administrador puede consultar los reportes.</p>
         </div>
       </section>
     );
   }
 
   const units = products.reduce(
-    (sum, product) => sum + product.stock,
+    (sum, p) => sum + p.stock,
     0
   );
 
-  const inventoryValue = products.reduce((sum, product) => {
+  // Corrección SonarQube: Number.parseInt en lugar de parseInt
+  const inventoryValue = products.reduce((sum, p) => {
     const price =
       Number.parseInt(
-        String(product.price ?? '').replace(/\D/g, ''),
+        String(p.price ?? '').replace(/\D/g, ''),
         10
       ) || 0;
 
-    return sum + product.stock * price;
+    return sum + p.stock * price;
   }, 0);
 
-  const low = products.filter(
-    product => product.stock <= 10
-  );
+  const low = products.filter(p => p.stock <= 10);
 
   const sales = orders.reduce(
-    (sum, order) => sum + Number(order.total || 0),
+    (sum, o) => sum + Number(o.total || 0),
     0
   );
 
-  const categoryRows = getCategories().map(category => {
-    const list = products.filter(
-      product => product.cat === category
-    );
+  const categoryRows = getCategories().map(cat => {
+    const list = products.filter(p => p.cat === cat);
 
     return {
-      cat: category,
+      cat,
       products: list.length,
-      units: list.reduce(
-        (sum, product) => sum + product.stock,
-        0
-      )
+      units: list.reduce((sum, p) => sum + p.stock, 0)
     };
   });
 
@@ -111,15 +99,8 @@ export default function ReportsPage({ user }) {
         padding: '3rem 2rem'
       }}
     >
-      <div
-        style={{
-          maxWidth: 1200,
-          margin: '0 auto'
-        }}
-      >
-        <span className="stag">
-          Panel administrativo
-        </span>
+      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+        <span className="stag">Panel administrativo</span>
 
         <h1
           style={{
@@ -141,38 +122,20 @@ export default function ReportsPage({ user }) {
           productos con bajo stock y pedidos registrados.
         </p>
 
-        {/* Indicadores generales */}
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns:
-              'repeat(auto-fit,minmax(210px,1fr))',
+            gridTemplateColumns: 'repeat(auto-fit,minmax(210px,1fr))',
             gap: '1rem',
             marginBottom: '2rem'
           }}
         >
           {[
-            [
-              'fa-boxes-stacked',
-              'Unidades en inventario',
-              units
-            ],
-            [
-              'fa-coins',
-              'Valor estimado del inventario',
-              money(inventoryValue)
-            ],
-            [
-              'fa-triangle-exclamation',
-              'Productos con stock bajo',
-              low.length
-            ],
-            [
-              'fa-file-invoice-dollar',
-              'Ventas registradas',
-              money(sales)
-            ]
-          ].map(([icon, label, value]) => (
+            ['fa-boxes-stacked', 'Unidades en inventario', units],
+            ['fa-coins', 'Valor estimado del inventario', money(inventoryValue)],
+            ['fa-triangle-exclamation', 'Productos con stock bajo', low.length],
+            ['fa-file-invoice-dollar', 'Ventas registradas', money(sales)]
+          ].map(([icon, label, val]) => (
             <div
               key={label}
               style={{
@@ -198,7 +161,7 @@ export default function ReportsPage({ user }) {
                   marginTop: '.6rem'
                 }}
               >
-                {value}
+                {val}
               </div>
 
               <div
@@ -215,16 +178,13 @@ export default function ReportsPage({ user }) {
           ))}
         </div>
 
-        {/* Reportes detallados */}
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns:
-              'repeat(auto-fit,minmax(320px,1fr))',
+            gridTemplateColumns: 'repeat(auto-fit,minmax(320px,1fr))',
             gap: '1.2rem'
           }}
         >
-          {/* Reporte por categoría */}
           <div
             style={{
               background: '#fff',
@@ -243,36 +203,27 @@ export default function ReportsPage({ user }) {
               Reporte por categoría
             </h3>
 
-            {categoryRows.length === 0 ? (
-              <p>No hay categorías registradas.</p>
-            ) : (
-              categoryRows.map(row => (
-                <div
-                  key={row.cat}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    padding: '.7rem 0',
-                    borderBottom: '1px solid var(--border)'
-                  }}
-                >
-                  <span
-                    style={{
-                      textTransform: 'capitalize'
-                    }}
-                  >
-                    {row.cat}
-                  </span>
+            {categoryRows.map(r => (
+              <div
+                key={r.cat}
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  padding: '.7rem 0',
+                  borderBottom: '1px solid var(--border)'
+                }}
+              >
+                <span style={{ textTransform: 'capitalize' }}>
+                  {r.cat}
+                </span>
 
-                  <span>
-                    {row.products} productos · {row.units} unidades
-                  </span>
-                </div>
-              ))
-            )}
+                <span>
+                  {r.products} productos · {r.units} unidades
+                </span>
+              </div>
+            ))}
           </div>
 
-          {/* Productos con stock bajo */}
           <div
             style={{
               background: '#fff',
@@ -294,9 +245,9 @@ export default function ReportsPage({ user }) {
             {low.length === 0 ? (
               <p>No hay productos con stock bajo.</p>
             ) : (
-              low.slice(0, 10).map(product => (
+              low.slice(0, 10).map(p => (
                 <div
-                  key={product.id}
+                  key={p.id}
                   style={{
                     display: 'flex',
                     justifyContent: 'space-between',
@@ -304,21 +255,15 @@ export default function ReportsPage({ user }) {
                     borderBottom: '1px solid var(--border)'
                   }}
                 >
-                  <span>{product.name}</span>
-
-                  <strong
-                    style={{
-                      color: 'var(--rust)'
-                    }}
-                  >
-                    {product.stock}
+                  <span>{p.name}</span>
+                  <strong style={{ color: 'var(--rust)' }}>
+                    {p.stock}
                   </strong>
                 </div>
               ))
             )}
           </div>
 
-          {/* Reporte de pedidos */}
           <div
             style={{
               background: '#fff',
@@ -340,13 +285,13 @@ export default function ReportsPage({ user }) {
 
             {orders.length === 0 ? (
               <p>
-                Aún no hay facturas/pedidos registrados
-                desde el proceso de compra.
+                Aún no hay facturas/pedidos registrados desde el
+                proceso de compra.
               </p>
             ) : (
-              orders.slice(0, 10).map((order, index) => (
+              orders.slice(0, 10).map((o, index) => (
                 <div
-                  key={order.number ?? index}
+                  key={o.number ?? index}
                   style={{
                     display: 'grid',
                     gridTemplateColumns: '1fr 1fr 1fr',
@@ -356,13 +301,9 @@ export default function ReportsPage({ user }) {
                     fontSize: '.85rem'
                   }}
                 >
-                  <span>{order.number}</span>
-
-                  <span>{order.customer}</span>
-
-                  <strong>
-                    {money(order.total)}
-                  </strong>
+                  <span>{o.number}</span>
+                  <span>{o.customer}</span>
+                  <strong>{money(o.total)}</strong>
                 </div>
               ))
             )}
