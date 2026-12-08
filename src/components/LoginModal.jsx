@@ -1,3 +1,4 @@
+
 import api from "../api/axios";
 import { useState } from "react";
 
@@ -99,7 +100,6 @@ export default function LoginModal({ open, onClose, onLogin }) {
 
       onLogin(buildUser(email, data));
       onClose();
-
     } catch (error) {
       alert(errorMessage(error, "Correo o contraseña incorrectos"));
     }
@@ -142,7 +142,6 @@ export default function LoginModal({ open, onClose, onLogin }) {
         userStatus_fk: 1,
         role_fk: 2
       });
-
     } catch (error) {
       alert(
         errorMessage(
@@ -171,7 +170,6 @@ export default function LoginModal({ open, onClose, onLogin }) {
       });
 
       onClose();
-
     } catch (error) {
       alert("Cuenta creada. Ahora inicia sesión con tu correo y contraseña.");
       setTab("login");
@@ -181,13 +179,23 @@ export default function LoginModal({ open, onClose, onLogin }) {
   if (!open) return null;
 
   return (
-    <div
-      className="mmask open"
-      onClick={(e) =>
-        e.target.classList.contains("mmask") && onClose()
-      }
-    >
-      <div className="mbox">
+    <div className="mmask open">
+
+      {/* Fondo nativo para cerrar el modal */}
+      <button
+        type="button"
+        className="mmask-close"
+        aria-label="Cerrar ventana"
+        tabIndex={-1}
+        onClick={onClose}
+      />
+
+      <div
+        className="mbox"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+      >
 
         <button
           type="button"
@@ -222,7 +230,9 @@ export default function LoginModal({ open, onClose, onLogin }) {
         {tab === "login" && (
           <div className="mpanel on">
 
-            <h2 className="mtitle">Bienvenido de vuelta</h2>
+            <h2 className="mtitle" id="modal-title">
+              Bienvenido de vuelta
+            </h2>
 
             <form
               className="mform"
@@ -232,9 +242,7 @@ export default function LoginModal({ open, onClose, onLogin }) {
 
               <div className={`fg${loginErrs.em ? " he" : ""}`}>
 
-                <label htmlFor="login-email">
-                  Correo *
-                </label>
+                <label htmlFor="login-email">Correo *</label>
 
                 <input
                   id="login-email"
@@ -250,17 +258,13 @@ export default function LoginModal({ open, onClose, onLogin }) {
                   }
                 />
 
-                <span className="et">
-                  Correo inválido
-                </span>
+                <span className="et">Correo inválido</span>
 
               </div>
 
               <div className={`fg${loginErrs.pw ? " he" : ""}`}>
 
-                <label htmlFor="login-password">
-                  Contraseña *
-                </label>
+                <label htmlFor="login-password">Contraseña *</label>
 
                 <input
                   id="login-password"
@@ -276,9 +280,7 @@ export default function LoginModal({ open, onClose, onLogin }) {
                   }
                 />
 
-                <span className="et">
-                  Campo requerido
-                </span>
+                <span className="et">Campo requerido</span>
 
               </div>
 
@@ -316,7 +318,7 @@ export default function LoginModal({ open, onClose, onLogin }) {
         {tab === "reg" && (
           <div className="mpanel on">
 
-            <h2 className="mtitle">
+            <h2 className="mtitle" id="modal-title">
               Crea tu cuenta
             </h2>
 
@@ -330,9 +332,7 @@ export default function LoginModal({ open, onClose, onLogin }) {
 
                 <div className={`fg${regErrs.n ? " he" : ""}`}>
 
-                  <label htmlFor="register-name">
-                    Nombre *
-                  </label>
+                  <label htmlFor="register-name">Nombre *</label>
 
                   <input
                     id="register-name"
@@ -348,17 +348,13 @@ export default function LoginModal({ open, onClose, onLogin }) {
                     }
                   />
 
-                  <span className="et">
-                    Campo requerido
-                  </span>
+                  <span className="et">Campo requerido</span>
 
                 </div>
 
                 <div className={`fg${regErrs.a ? " he" : ""}`}>
 
-                  <label htmlFor="register-lastname">
-                    Apellido *
-                  </label>
+                  <label htmlFor="register-lastname">Apellido *</label>
 
                   <input
                     id="register-lastname"
@@ -374,9 +370,7 @@ export default function LoginModal({ open, onClose, onLogin }) {
                     }
                   />
 
-                  <span className="et">
-                    Campo requerido
-                  </span>
+                  <span className="et">Campo requerido</span>
 
                 </div>
 
@@ -384,9 +378,7 @@ export default function LoginModal({ open, onClose, onLogin }) {
 
               <div className={`fg${regErrs.em ? " he" : ""}`}>
 
-                <label htmlFor="register-email">
-                  Correo *
-                </label>
+                <label htmlFor="register-email">Correo *</label>
 
                 <input
                   id="register-email"
@@ -402,17 +394,13 @@ export default function LoginModal({ open, onClose, onLogin }) {
                   }
                 />
 
-                <span className="et">
-                  Correo inválido
-                </span>
+                <span className="et">Correo inválido</span>
 
               </div>
 
               <div className={`fg${regErrs.pw ? " he" : ""}`}>
 
-                <label htmlFor="register-password">
-                  Contraseña *
-                </label>
+                <label htmlFor="register-password">Contraseña *</label>
 
                 <input
                   id="register-password"
@@ -428,9 +416,7 @@ export default function LoginModal({ open, onClose, onLogin }) {
                   }
                 />
 
-                <span className="et">
-                  Mínimo 7 caracteres
-                </span>
+                <span className="et">Mínimo 7 caracteres</span>
 
               </div>
 
